@@ -10,6 +10,7 @@ const navLinks = [
   { label: "Nossa História", href: "#nossa-historia" },
   { label: "Tecnologias", href: "/#showcase" },
   { label: "Medical San", href: "/#marcas" },
+  { label: "Calculadora de ROI", href: "/calculadora-de-roi" },
 ];
 
 export default function Navbar() {
