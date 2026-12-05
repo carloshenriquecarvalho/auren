@@ -8,6 +8,7 @@ const footerLinks = [
   { label: "Tecnologias", href: "/#showcase" },
   { label: "Medical San", href: "/tecnologias/medical-san" },
   { label: "Calculadora de ROI", href: "/calculadora-de-roi" },
+  { label: "Área do Cliente", href: "/plano-de-lancamento" },
   { label: "Contato", href: "/#contato" },
 ];
 
