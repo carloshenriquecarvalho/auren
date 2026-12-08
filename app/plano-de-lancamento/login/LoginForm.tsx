@@ -1,12 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import styles from "../plano-de-lancamento.module.css";
 
 export default function LoginForm() {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [accessCode, setAccessCode] = useState("");
   const [loading, setLoading] = useState(false);
@@ -14,14 +12,20 @@ export default function LoginForm() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (loading) return;
     setError(null);
     setLoading(true);
+
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 20000);
 
     try {
       const res = await fetch("/api/launch/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
         body: JSON.stringify({ email, accessCode }),
+        signal: controller.signal,
       });
 
       const data = await res.json();
@@ -31,11 +35,17 @@ export default function LoginForm() {
         return;
       }
 
-      router.push("/plano-de-lancamento");
-      router.refresh();
-    } catch {
-      setError("Erro de conexão ao validar seu acesso. Tente novamente.");
+      // Navegação completa evita conflito entre Router Cache (redirect pré-login) e router.refresh()
+      window.location.assign("/plano-de-lancamento");
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") {
+        setError("A validação demorou mais que o esperado. Tente novamente.");
+      } else {
+        setError("Erro de conexão ao validar seu acesso. Tente novamente.");
+      }
       setLoading(false);
+    } finally {
+      window.clearTimeout(timeoutId);
     }
   }
 

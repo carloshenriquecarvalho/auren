@@ -38,7 +38,13 @@ export default function Footer() {
             <ul role="list">
               {footerLinks.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className={styles.navLink}>{l.label}</Link>
+                  <Link
+                    href={l.href}
+                    className={styles.navLink}
+                    prefetch={l.href === "/plano-de-lancamento" ? false : undefined}
+                  >
+                    {l.label}
+                  </Link>
                 </li>
               ))}
             </ul>

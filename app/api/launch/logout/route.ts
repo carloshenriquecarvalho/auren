@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { createSupabaseServerClient } from "@/app/lib/supabase/server";
 import { CLIENT_SESSION_COOKIE } from "@/app/lib/launchConstants";
 
-export async function POST() {
+export async function POST(request: Request) {
   try {
     const cookieStore = await cookies();
     const token = cookieStore.get(CLIENT_SESSION_COOKIE)?.value;
@@ -16,11 +16,15 @@ export async function POST() {
     console.error("[POST /api/launch/logout] Error:", err);
   }
 
+  const isHttps =
+    request.headers.get("x-forwarded-proto")?.includes("https") ||
+    new URL(request.url).protocol === "https:";
+
   const response = NextResponse.json({ ok: true });
   response.cookies.set(CLIENT_SESSION_COOKIE, "", {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: isHttps,
     path: "/",
     maxAge: 0,
   });

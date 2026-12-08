@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { getProduto } from "@/app/lib/produtos";
 import { getEquipmentPlaybook } from "@/app/lib/launchPlaybooks";
@@ -75,7 +74,6 @@ function buildInitialBriefing(
 }
 
 export default function LaunchPortal({ client, initialPlans }: Props) {
-  const router = useRouter();
   const clientSlugs = client.equipamentos_slugs ?? [];
 
   const [plansMap, setPlansMap] = useState<Record<string, SavedLaunchPlanRecord>>(() => {
@@ -198,9 +196,8 @@ export default function LaunchPortal({ client, initialPlans }: Props) {
   }
 
   async function handleLogout() {
-    await fetch("/api/launch/logout", { method: "POST" });
-    router.push("/plano-de-lancamento/login");
-    router.refresh();
+    await fetch("/api/launch/logout", { method: "POST", credentials: "same-origin" });
+    window.location.assign("/plano-de-lancamento/login");
   }
 
   return (
