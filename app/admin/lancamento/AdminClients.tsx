@@ -61,6 +61,9 @@ export default function AdminClients({ initialUserEmail }: Props) {
     code: string;
   } | null>(null);
   const [copiedInvite, setCopiedInvite] = useState(false);
+  const [actionClientId, setActionClientId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [actionFeedback, setActionFeedback] = useState<string | null>(null);
 
   const fetchAdminData = useCallback(async () => {
     setLoadingList(true);
@@ -245,6 +248,74 @@ export default function AdminClients({ initialUserEmail }: Props) {
       window.setTimeout(() => setCopiedInvite(false), 2500);
     } catch {
       // fallback
+    }
+  }
+
+  async function handleToggleActive(c: LaunchClientRecord) {
+    const nextAtivo = c.ativo === false;
+    setListError(null);
+    setActionFeedback(null);
+    setActionClientId(c.id);
+    setConfirmDeleteId(null);
+
+    try {
+      const res = await fetch("/api/admin/launch-clients", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: c.id, ativo: nextAtivo }),
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        setListError(data.error || "Não foi possível alterar o status do acesso.");
+        return;
+      }
+
+      setClients((prev) =>
+        prev.map((item) => (item.id === c.id ? { ...item, ativo: nextAtivo } : item))
+      );
+      if (editingId === c.id) {
+        setAtivo(nextAtivo);
+      }
+      setActionFeedback(
+        nextAtivo
+          ? `Acesso de ${c.nome_cliente} reativado.`
+          : `Acesso de ${c.nome_cliente} desativado.`
+      );
+    } catch {
+      setListError("Erro de conexão ao alterar o status do acesso.");
+    } finally {
+      setActionClientId(null);
+    }
+  }
+
+  async function handleDeleteClient(c: LaunchClientRecord) {
+    setListError(null);
+    setActionFeedback(null);
+    setActionClientId(c.id);
+
+    try {
+      const res = await fetch(`/api/admin/launch-clients?id=${encodeURIComponent(c.id)}`, {
+        method: "DELETE",
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        setListError(data.error || "Não foi possível apagar o acesso.");
+        return;
+      }
+
+      setClients((prev) => prev.filter((item) => item.id !== c.id));
+      setPlans((prev) => prev.filter((plan) => plan.client_id !== c.id));
+      if (editingId === c.id) {
+        resetForm();
+      }
+      setConfirmDeleteId(null);
+      setActionFeedback(`Acesso de ${c.nome_cliente} apagado permanentemente.`);
+    } catch {
+      setListError("Erro de conexão ao apagar o acesso.");
+    } finally {
+      setActionClientId(null);
     }
   }
 
@@ -569,6 +640,7 @@ export default function AdminClients({ initialUserEmail }: Props) {
             </div>
 
             {listError && <div className={styles.errorBox}>{listError}</div>}
+            {actionFeedback && <div className={styles.successBox}>{actionFeedback}</div>}
 
             {clients.length === 0 && !loadingList ? (
               <p style={{ color: "var(--graphite-600)", fontSize: "0.9rem" }}>
@@ -637,14 +709,60 @@ export default function AdminClients({ initialUserEmail }: Props) {
                             )}
                           </td>
                           <td>
-                            <button
-                              type="button"
-                              onClick={() => handleStartEdit(c)}
-                              className={styles.secondaryBtn}
-                              style={{ padding: "6px 12px", fontSize: "0.78rem" }}
-                            >
-                              Editar
-                            </button>
+                            <div className={styles.actionBtnGroup}>
+                              <button
+                                type="button"
+                                onClick={() => handleStartEdit(c)}
+                                disabled={actionClientId === c.id}
+                                className={styles.secondaryBtn}
+                                style={{ padding: "6px 12px", fontSize: "0.78rem" }}
+                              >
+                                Editar
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleToggleActive(c)}
+                                disabled={actionClientId === c.id}
+                                className={styles.secondaryBtn}
+                                style={{ padding: "6px 12px", fontSize: "0.78rem" }}
+                              >
+                                {actionClientId === c.id
+                                  ? "..."
+                                  : c.ativo !== false
+                                  ? "Desativar"
+                                  : "Reativar"}
+                              </button>
+                              {confirmDeleteId === c.id ? (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteClient(c)}
+                                    disabled={actionClientId === c.id}
+                                    className={styles.dangerBtn}
+                                  >
+                                    {actionClientId === c.id ? "Apagando..." : "Confirmar"}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setConfirmDeleteId(null)}
+                                    disabled={actionClientId === c.id}
+                                    className={styles.secondaryBtn}
+                                    style={{ padding: "6px 10px", fontSize: "0.78rem" }}
+                                  >
+                                    Não
+                                  </button>
+                                </>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteId(c.id)}
+                                  disabled={actionClientId === c.id}
+                                  className={styles.dangerBtn}
+                                >
+                                  Apagar
+                                </button>
+                              )}
+                            </div>
                           </td>
                         </tr>
                       );

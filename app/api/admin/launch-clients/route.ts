@@ -109,3 +109,107 @@ export async function POST(request: Request) {
     );
   }
 }
+
+export async function PATCH(request: Request) {
+  try {
+    const supabase = await createSupabaseServerClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return NextResponse.json({ ok: false, error: "Não autorizado." }, { status: 401 });
+    }
+
+    const body = await request.json();
+    const id = typeof body?.id === "string" ? body.id.trim() : "";
+    const ativo = body?.ativo;
+
+    if (!id || typeof ativo !== "boolean") {
+      return NextResponse.json(
+        { ok: false, error: "Informe o id da cliente e o novo status ativo." },
+        { status: 400 }
+      );
+    }
+
+    const { data, error } = await supabase
+      .from("auren_launch_clients")
+      .update({ ativo })
+      .eq("id", id)
+      .select(
+        "id, email, nome_cliente, clinica_nome, telefone, consultor_nome, numero_pedido, equipamentos_slugs, data_compra, ativo, ultimo_acesso_em, created_at"
+      )
+      .single();
+
+    if (error || !data) {
+      console.error("[PATCH /api/admin/launch-clients] Error:", error);
+      return NextResponse.json(
+        { ok: false, error: error?.message || "Cliente não encontrado." },
+        { status: 400 }
+      );
+    }
+
+    return NextResponse.json({ ok: true, client: data });
+  } catch (err) {
+    console.error("[PATCH /api/admin/launch-clients] Error:", err);
+    return NextResponse.json(
+      { ok: false, error: "Erro inesperado ao atualizar status do acesso." },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(request: Request) {
+  try {
+    const supabase = await createSupabaseServerClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return NextResponse.json({ ok: false, error: "Não autorizado." }, { status: 401 });
+    }
+
+    const { searchParams } = new URL(request.url);
+    let id = searchParams.get("id")?.trim() || "";
+
+    if (!id) {
+      try {
+        const body = await request.json();
+        if (typeof body?.id === "string") {
+          id = body.id.trim();
+        }
+      } catch {
+        // Sem body JSON; segue validação abaixo
+      }
+    }
+
+    if (!id) {
+      return NextResponse.json(
+        { ok: false, error: "Informe o id do acesso que deseja apagar." },
+        { status: 400 }
+      );
+    }
+
+    const { error } = await supabase
+      .from("auren_launch_clients")
+      .delete()
+      .eq("id", id);
+
+    if (error) {
+      console.error("[DELETE /api/admin/launch-clients] Error:", error);
+      return NextResponse.json(
+        { ok: false, error: error.message || "Não foi possível apagar o acesso." },
+        { status: 400 }
+      );
+    }
+
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    console.error("[DELETE /api/admin/launch-clients] Error:", err);
+    return NextResponse.json(
+      { ok: false, error: "Erro inesperado ao apagar acesso." },
+      { status: 500 }
+    );
+  }
+}
