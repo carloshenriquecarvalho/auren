@@ -983,27 +983,184 @@ export default function LaunchPortal({ client, initialPlans }: Props) {
                     </div>
 
                     <div className={styles.card}>
-                      <span className="section-label">Indicadores do 1º Mês</span>
-                      <h3 style={{ margin: "6px 0 14px" }}>Metas de Acompanhamento</h3>
+                      <div
+                        style={{
+                          display: "flex",
+                          flexWrap: "wrap",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          gap: 12,
+                          marginBottom: 16,
+                        }}
+                      >
+                        <div>
+                          <span className="section-label">
+                            Indicadores & Diário de Bordo do 1º Mês
+                          </span>
+                          <h3 style={{ margin: "6px 0 4px" }}>
+                            Metas do Funil & Ritmo Diário
+                          </h3>
+                          <p style={{ fontSize: "0.86rem", color: "var(--graphite-600)" }}>
+                            Desdobramento da sua meta mensal em ritmo semanal e diário para
+                            acompanhar no Diário de Bordo do 1º ao 30º dia (no PDF).
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={handleDownloadPdf}
+                          disabled={exportingPdf}
+                          className={styles.goldBtn}
+                        >
+                          {exportingPdf
+                            ? "Gerando PDF..."
+                            : "Baixar Plano + Diário 30 Dias (PDF)"}
+                        </button>
+                      </div>
+
+                      {(() => {
+                        const metaSessoes = activePlan.resumoExecutivo.metaSessoesMes1;
+                        const metaLeads = Math.max(30, Math.round(metaSessoes * 2.5));
+                        const metaLeadsDia = Math.max(2, Math.ceil(metaLeads / 22));
+                        const metaAval = Math.max(metaSessoes, Math.ceil(metaSessoes / 0.6));
+                        return (
+                          <>
+                            <div className={styles.kpiGrid} style={{ marginBottom: 18 }}>
+                              <div className={styles.kpiCard}>
+                                <div className={styles.kpiLabel}>Captação (Leads)</div>
+                                <div className={styles.kpiValue}>{metaLeads} / mês</div>
+                                <div className={styles.kpiSub}>
+                                  ~{metaLeadsDia}/dia útil • {Math.ceil(metaLeads / 4)}/sem
+                                </div>
+                              </div>
+                              <div className={styles.kpiCard}>
+                                <div className={styles.kpiLabel}>Avaliações</div>
+                                <div className={styles.kpiValue}>{metaAval} / mês</div>
+                                <div className={styles.kpiSub}>
+                                  ~{Math.ceil(metaAval / 4)}/sem (≥ 40% dos leads)
+                                </div>
+                              </div>
+                              <div className={styles.kpiCard}>
+                                <div className={styles.kpiLabel}>Sessões / Vendas</div>
+                                <div className={styles.kpiValue}>{metaSessoes} / mês</div>
+                                <div className={styles.kpiSub}>
+                                  ~{Math.ceil(metaSessoes / 4)}/semana
+                                </div>
+                              </div>
+                              <div className={`${styles.kpiCard} ${styles.kpiCardDark}`}>
+                                <div className={styles.kpiLabel}>Faturamento Alvo</div>
+                                <div className={styles.kpiValue}>
+                                  {formatBRL(activePlan.resumoExecutivo.metaFaturamentoMes1, 0)}
+                                </div>
+                                <div className={styles.kpiSub}>
+                                  Alvo:{" "}
+                                  {formatBRL(
+                                    activePlan.resumoExecutivo.metaFaturamentoMes1 / 4,
+                                    0
+                                  )}
+                                  /semana
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className={styles.strategyBox} style={{ marginBottom: 18 }}>
+                              <div className={styles.strategyBlockLabel}>
+                                Marcos Semanais + Diário de Bordo (1º ao 30º Dia)
+                              </div>
+                              <p style={{ fontSize: "0.88rem" }}>
+                                Ao baixar o PDF completo, você recebe a tabela impressa/editável do{" "}
+                                <strong>1º ao 30º dia</strong> com campos para registrar diariamente
+                                quantas clientes captou e quantas sessões fechou — por exemplo:{" "}
+                                <em>
+                                  &ldquo;Dia 1: Hoje captei 12 interessadas de {metaLeads} (meta do
+                                  mês) e fechei 2 sessões de {metaSessoes}&rdquo;
+                                </em>
+                                . A cada 7 dias, confira o acumulado:
+                              </p>
+                              <div className={styles.kpiGrid} style={{ marginBottom: 0 }}>
+                                {[
+                                  { label: "Semana 1 (D1–D7)", pct: 0.25 },
+                                  { label: "Semana 2 (D8–D14)", pct: 0.5 },
+                                  { label: "Semana 3 (D15–D21)", pct: 0.75 },
+                                  { label: "Semana 4 (D22–D30)", pct: 1 },
+                                ].map((wk) => (
+                                  <div
+                                    key={wk.label}
+                                    className={styles.kpiCard}
+                                    style={{ background: "var(--off-white)" }}
+                                  >
+                                    <div className={styles.kpiLabel}>{wk.label}</div>
+                                    <div
+                                      style={{
+                                        fontWeight: 700,
+                                        color: "var(--black-deep)",
+                                        marginTop: 6,
+                                        fontSize: "0.92rem",
+                                      }}
+                                    >
+                                      {Math.round(metaLeads * wk.pct)} leads •{" "}
+                                      {Math.round(metaSessoes * wk.pct)} sessões
+                                    </div>
+                                    <div className={styles.kpiSub}>
+                                      {Math.round(wk.pct * 100)}% da meta do mês
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          </>
+                        );
+                      })()}
+
                       <div className={styles.tableWrap}>
                         <table className={styles.table}>
                           <thead>
                             <tr>
                               <th>Indicador</th>
-                              <th>Meta Sugerida</th>
+                              <th>Meta Mensal & Ritmo</th>
                               <th>Como acompanhar</th>
+                              <th>Se ficar abaixo da meta</th>
                             </tr>
                           </thead>
                           <tbody>
                             {activePlan.kpisAcompanhamento.map((kpi) => (
                               <tr key={kpi.metrica}>
                                 <td>
+                                  {kpi.etapaFunil && (
+                                    <div
+                                      style={{
+                                        fontSize: "0.7rem",
+                                        fontWeight: 700,
+                                        textTransform: "uppercase",
+                                        color: "var(--gold-muted)",
+                                      }}
+                                    >
+                                      {kpi.etapaFunil}
+                                    </div>
+                                  )}
                                   <strong>{kpi.metrica}</strong>
                                 </td>
-                                <td style={{ color: "var(--gold-muted)", fontWeight: 700 }}>
-                                  {kpi.metaSugerida}
+                                <td>
+                                  <div style={{ color: "var(--gold-muted)", fontWeight: 700 }}>
+                                    {kpi.metaSugerida}
+                                  </div>
+                                  {(kpi.ritmoDiario || kpi.ritmoSemanal) && (
+                                    <div
+                                      style={{
+                                        fontSize: "0.76rem",
+                                        color: "var(--graphite-600)",
+                                        marginTop: 2,
+                                      }}
+                                    >
+                                      {[kpi.ritmoDiario, kpi.ritmoSemanal]
+                                        .filter(Boolean)
+                                        .join(" • ")}
+                                    </div>
+                                  )}
                                 </td>
                                 <td>{kpi.comoMedir}</td>
+                                <td style={{ fontSize: "0.82rem", color: "var(--graphite-600)" }}>
+                                  {kpi.acaoSeAbaixo || "Reforçar follow-up e oferta VIP."}
+                                </td>
                               </tr>
                             ))}
                           </tbody>

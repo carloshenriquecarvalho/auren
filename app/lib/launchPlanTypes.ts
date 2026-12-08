@@ -108,6 +108,10 @@ export interface GeneratedLaunchPlan {
     metrica: string;
     metaSugerida: string;
     comoMedir: string;
+    etapaFunil?: string;
+    ritmoDiario?: string;
+    ritmoSemanal?: string;
+    acaoSeAbaixo?: string;
   }[];
 }
 

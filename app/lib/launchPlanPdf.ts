@@ -71,7 +71,6 @@ export async function generateLaunchPlanPdf(
   const GOLD_LIGHT: [number, number, number] = [212, 175, 90];
   const GOLD_MUTED: [number, number, number] = [140, 112, 34];
   const OFF_WHITE: [number, number, number] = [247, 245, 240];
-  const GRAPHITE_50: [number, number, number] = [242, 240, 235];
   const GRAPHITE_100: [number, number, number] = [228, 225, 219];
   const GRAPHITE_400: [number, number, number] = [138, 135, 128];
   const GRAPHITE_600: [number, number, number] = [92, 90, 85];
@@ -118,6 +117,18 @@ export async function generateLaunchPlanPdf(
       doc.addPage();
       drawContinuationHeader();
     }
+  };
+
+  const splitWithFont = (
+    text: string,
+    maxWidth: number,
+    font: "helvetica" | "times",
+    style: "normal" | "bold" | "italic",
+    size: number
+  ): string[] => {
+    doc.setFont(font, style);
+    doc.setFontSize(size);
+    return doc.splitTextToSize(cleanTextForPdf(text), maxWidth);
   };
 
   const drawSectionHeading = (kicker: string, title: string) => {
@@ -281,10 +292,28 @@ export async function generateLaunchPlanPdf(
   y = 115;
   drawSectionHeading("01 • Direcionamento Estratégico", "Posicionamento & Promessa Central");
 
-  const posLines = doc.splitTextToSize(cleanTextForPdf(plan.resumoExecutivo.posicionamento), contentW - 10);
-  const promLines = doc.splitTextToSize(cleanTextForPdf(plan.resumoExecutivo.promessaCentral), contentW - 10);
-  const pubLines = doc.splitTextToSize(cleanTextForPdf(plan.resumoExecutivo.publicoAlvo), contentW - 10);
-  const boxH = 22 + (posLines.length + promLines.length + pubLines.length) * 4.4;
+  const posLines = splitWithFont(
+    plan.resumoExecutivo.posicionamento,
+    contentW - 12,
+    "helvetica",
+    "normal",
+    8.5
+  );
+  const promLines = splitWithFont(
+    plan.resumoExecutivo.promessaCentral,
+    contentW - 12,
+    "helvetica",
+    "normal",
+    8.5
+  );
+  const pubLines = splitWithFont(
+    plan.resumoExecutivo.publicoAlvo,
+    contentW - 12,
+    "helvetica",
+    "normal",
+    8.5
+  );
+  const boxH = 29 + (posLines.length + promLines.length + pubLines.length) * 4.4;
 
   ensureSpace(boxH + 4);
   doc.setFillColor(...OFF_WHITE);
@@ -330,12 +359,15 @@ export async function generateLaunchPlanPdf(
   drawSectionHeading("02 • Arquitetura Comercial", "Ofertas & Pacotes Sugeridos para Estreia");
 
   plan.ofertasSugeridas.forEach((offer) => {
-    const descLines = doc.splitTextToSize(cleanTextForPdf(offer.descricao), contentW - 12);
-    const gatilhoLines = doc.splitTextToSize(
-      `Gatilho / Bônus: ${cleanTextForPdf(offer.gatilho)}`,
-      contentW - 12
+    const descLines = splitWithFont(offer.descricao, contentW - 12, "helvetica", "normal", 8.2);
+    const gatilhoLines = splitWithFont(
+      `Gatilho / Bônus: ${offer.gatilho}`,
+      contentW - 12,
+      "helvetica",
+      "bold",
+      7.8
     );
-    const cardH = 17 + descLines.length * 4.1 + gatilhoLines.length * 4;
+    const cardH = 19 + descLines.length * 4.1 + gatilhoLines.length * 4;
     ensureSpace(cardH + 4);
 
     doc.setFillColor(...WHITE);
@@ -380,8 +412,8 @@ export async function generateLaunchPlanPdf(
   drawSectionHeading("03 • Plano de Ação Prático", "Cronograma de Lançamento (D-14 a D30)");
 
   plan.cronograma.forEach((phase) => {
-    const objLines = doc.splitTextToSize(cleanTextForPdf(phase.objetivo), contentW - 10);
-    const headerH = 14 + objLines.length * 4;
+    const objLines = splitWithFont(phase.objetivo, contentW - 10, "helvetica", "normal", 7.8);
+    const headerH = 16 + objLines.length * 4;
     ensureSpace(headerH + 26);
 
     // Cabeçalho da Fase
@@ -420,8 +452,8 @@ export async function generateLaunchPlanPdf(
 
     // Ações da Fase
     phase.acoes.forEach((acao) => {
-      const descLines = doc.splitTextToSize(cleanTextForPdf(acao.descricao), contentW - 26);
-      const itemH = Math.max(17, 12 + descLines.length * 4);
+      const descLines = splitWithFont(acao.descricao, contentW - 26, "helvetica", "normal", 8);
+      const itemH = Math.max(17, 13 + descLines.length * 4);
       ensureSpace(itemH + 3);
 
       doc.setFillColor(...WHITE);
@@ -473,13 +505,16 @@ export async function generateLaunchPlanPdf(
   drawSectionHeading("04 • Conteúdo & Atração", "Pauta Pronta de Conteúdos (Instagram)");
 
   plan.ideiasConteudo.forEach((idea, index) => {
-    const ganchoLines = doc.splitTextToSize(
-      `Gancho: "${cleanTextForPdf(idea.gancho)}"`,
-      contentW - 12
+    const ganchoLines = splitWithFont(
+      `Gancho: "${idea.gancho}"`,
+      contentW - 12,
+      "helvetica",
+      "bold",
+      8
     );
-    const rotLines = doc.splitTextToSize(cleanTextForPdf(idea.roteiroCurto), contentW - 12);
-    const ctaLines = doc.splitTextToSize(`CTA: ${cleanTextForPdf(idea.cta)}`, contentW - 12);
-    const cardH = 14 + (ganchoLines.length + rotLines.length + ctaLines.length) * 4 + 3;
+    const rotLines = splitWithFont(idea.roteiroCurto, contentW - 12, "helvetica", "normal", 8);
+    const ctaLines = splitWithFont(`CTA: ${idea.cta}`, contentW - 12, "helvetica", "bold", 8);
+    const cardH = 16 + (ganchoLines.length + rotLines.length + ctaLines.length) * 4 + 3;
 
     ensureSpace(cardH + 3.5);
 
@@ -524,8 +559,8 @@ export async function generateLaunchPlanPdf(
   drawSectionHeading("05 • Conversão Direta", "Scripts Prontos de WhatsApp");
 
   plan.scriptsWhatsapp.forEach((script) => {
-    const msgLines = doc.splitTextToSize(cleanTextForPdf(script.mensagem), contentW - 14);
-    const cardH = 15 + msgLines.length * 4.1;
+    const msgLines = splitWithFont(script.mensagem, contentW - 14, "helvetica", "normal", 8.1);
+    const cardH = 17 + msgLines.length * 4.1;
     ensureSpace(cardH + 4);
 
     doc.setFillColor(...WHITE);
@@ -559,12 +594,21 @@ export async function generateLaunchPlanPdf(
   drawContinuationHeader();
   drawSectionHeading("06 • Aquisição Local", "Plano de Tráfego & Divulgação");
 
-  const estLines = doc.splitTextToSize(cleanTextForPdf(plan.planoTrafego.estrategia), contentW - 10);
-  const segLines = doc.splitTextToSize(
-    `Segmentação sugerida: ${cleanTextForPdf(plan.planoTrafego.segmentacao)}`,
-    contentW - 10
+  const estLines = splitWithFont(
+    plan.planoTrafego.estrategia,
+    contentW - 12,
+    "helvetica",
+    "normal",
+    8.3
   );
-  const trafBoxH = 16 + (estLines.length + segLines.length) * 4.2;
+  const segLines = splitWithFont(
+    `Segmentação sugerida: ${plan.planoTrafego.segmentacao}`,
+    contentW - 12,
+    "helvetica",
+    "bold",
+    8
+  );
+  const trafBoxH = 17 + (estLines.length + segLines.length) * 4.2;
   ensureSpace(trafBoxH + 6);
 
   doc.setFillColor(...OFF_WHITE);
@@ -587,11 +631,14 @@ export async function generateLaunchPlanPdf(
   y += trafBoxH + 4;
 
   plan.planoTrafego.campanhas.forEach((camp) => {
-    const objLines = doc.splitTextToSize(
-      `Objetivo: ${cleanTextForPdf(camp.objetivo)} | Criativo: ${cleanTextForPdf(camp.criativo)}`,
-      contentW - 10
+    const objLines = splitWithFont(
+      `Objetivo: ${camp.objetivo} | Criativo: ${camp.criativo}`,
+      contentW - 12,
+      "helvetica",
+      "normal",
+      7.9
     );
-    const ch = 13 + objLines.length * 4;
+    const ch = 14 + objLines.length * 4;
     ensureSpace(ch + 3);
 
     doc.setFillColor(...WHITE);
@@ -630,7 +677,7 @@ export async function generateLaunchPlanPdf(
     y += 5;
 
     grupo.itens.forEach((item) => {
-      const lines = doc.splitTextToSize(cleanTextForPdf(item), contentW - 10);
+      const lines = splitWithFont(item, contentW - 12, "helvetica", "normal", 8.2);
       ensureSpace(lines.length * 4.5 + 2);
       doc.setDrawColor(...GOLD);
       doc.setLineWidth(0.3);
@@ -646,34 +693,350 @@ export async function generateLaunchPlanPdf(
     y += 2;
   });
 
-  // KPIs do 1º Mês
-  y += 3;
-  drawSectionHeading("08 • Acompanhamento", "Indicadores de Sucesso no 1º Mês");
+  // =========================================================================
+  // 08 • INDICADORES DE SUCESSO & DIÁRIO DE BORDO DO 1º MÊS (UNIFICADO)
+  // =========================================================================
+  doc.addPage();
+  drawContinuationHeader();
+  drawSectionHeading(
+    "08 • Indicadores & Diário de Bordo",
+    "Indicadores de Sucesso & Controle Diário (1º ao 30º Dia)"
+  );
 
-  plan.kpisAcompanhamento.forEach((kpi, idx) => {
-    ensureSpace(11);
-    if (idx % 2 === 0) {
-      doc.setFillColor(...GRAPHITE_50);
-      doc.rect(marginX, y - 4, contentW, 9.5, "F");
+  const metaSessoesRef = plan.resumoExecutivo.metaSessoesMes1;
+  const metaLeadsRef = Math.max(30, Math.round(metaSessoesRef * 2.5));
+  const metaLeadsDiaRef = Math.max(2, Math.ceil(metaLeadsRef / 22));
+  const metaAvalRef = Math.max(metaSessoesRef, Math.ceil(metaSessoesRef / 0.6));
+  const metaSessoesSemRef = Math.ceil(metaSessoesRef / 4);
+  const metaFatRef = formatBRL(plan.resumoExecutivo.metaFaturamentoMes1, 0);
+  const metaFatSemRef = formatBRL(plan.resumoExecutivo.metaFaturamentoMes1 / 4, 0);
+
+  // Bloco A — Resumo visual do funil de metas (Mensal -> Semanal -> Diário)
+  const funnelCardW = (contentW - 9) / 4;
+  const funnelCardH = 23;
+  const funnelCards = [
+    {
+      label: "CAPTAÇÃO (LEADS)",
+      val: `${metaLeadsRef} no mês`,
+      sub: `~${metaLeadsDiaRef}/dia útil • ${Math.ceil(metaLeadsRef / 4)}/sem`,
+      dark: false,
+    },
+    {
+      label: "AVALIAÇÕES",
+      val: `${metaAvalRef} no mês`,
+      sub: `~${Math.ceil(metaAvalRef / 4)}/sem (≥ 40% leads)`,
+      dark: false,
+    },
+    {
+      label: "SESSÕES / VENDAS",
+      val: `${metaSessoesRef} no mês`,
+      sub: `~${metaSessoesSemRef}/semana`,
+      dark: false,
+    },
+    {
+      label: "FATURAMENTO MÊS 1",
+      val: metaFatRef,
+      sub: `Alvo: ${metaFatSemRef}/sem`,
+      dark: true,
+    },
+  ];
+
+  funnelCards.forEach((card, idx) => {
+    const fx = marginX + (funnelCardW + 3) * idx;
+    if (card.dark) {
+      doc.setFillColor(...BLACK_DEEP);
+      doc.roundedRect(fx, y, funnelCardW, funnelCardH, 1.4, 1.4, "F");
+      doc.setFillColor(...GOLD);
+      doc.rect(fx, y, funnelCardW, 1.1, "F");
+    } else {
+      doc.setFillColor(...OFF_WHITE);
+      doc.setDrawColor(...GRAPHITE_100);
+      doc.roundedRect(fx, y, funnelCardW, funnelCardH, 1.4, 1.4, "FD");
     }
+
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(8.2);
+    doc.setFontSize(6);
+    doc.setTextColor(...(card.dark ? GOLD_LIGHT : GOLD_MUTED));
+    doc.text(card.label, fx + 3, y + 6);
+
+    doc.setFont("times", "bold");
+    doc.setFontSize(11.5);
+    doc.setTextColor(...(card.dark ? GOLD_LIGHT : BLACK_DEEP));
+    doc.text(card.val, fx + 3, y + 13.5);
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(6.6);
+    doc.setTextColor(...(card.dark ? ([215, 212, 205] as [number, number, number]) : GRAPHITE_600));
+    doc.text(card.sub, fx + 3, y + 19.2);
+  });
+
+  y += funnelCardH + 6;
+
+  // Bloco B — Detalhamento dos Indicadores + Plano de Ação se abaixo da meta
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(7.5);
+  doc.setTextColor(...GOLD_MUTED);
+  doc.text("O QUE ACOMPANHAR E COMO AGIR SE FICAR ABAIXO DA META", marginX, y);
+  y += 4;
+
+  plan.kpisAcompanhamento.forEach((kpi) => {
+    const etapa = kpi.etapaFunil ? `${kpi.etapaFunil} • ` : "";
+    const ritmo = [kpi.ritmoDiario, kpi.ritmoSemanal].filter(Boolean).join("  |  ");
+    const comoLines = splitWithFont(
+      `Como medir: ${kpi.comoMedir}`,
+      contentW - 12,
+      "helvetica",
+      "normal",
+      7.6
+    );
+    const acaoLines = kpi.acaoSeAbaixo
+      ? splitWithFont(
+          `Se estiver abaixo da meta: ${kpi.acaoSeAbaixo}`,
+          contentW - 12,
+          "helvetica",
+          "bold",
+          7.4
+        )
+      : [];
+
+    const cardH =
+      13 +
+      (ritmo ? 4.2 : 0) +
+      comoLines.length * 3.8 +
+      (acaoLines.length > 0 ? acaoLines.length * 3.8 + 1.5 : 0);
+
+    ensureSpace(cardH + 3);
+
+    doc.setFillColor(...WHITE);
+    doc.setDrawColor(...GRAPHITE_100);
+    doc.roundedRect(marginX, y, contentW, cardH, 1.3, 1.3, "FD");
+    doc.setFillColor(...GOLD);
+    doc.rect(marginX, y, 1.3, cardH, "F");
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8.4);
     doc.setTextColor(...BLACK_DEEP);
-    doc.text(cleanTextForPdf(kpi.metrica), marginX + 3, y);
+    doc.text(cleanTextForPdf(`${etapa}${kpi.metrica}`), marginX + 4.5, y + 5.8);
 
     doc.setFont("helvetica", "bold");
     doc.setFontSize(8.2);
     doc.setTextColor(...GOLD_MUTED);
-    doc.text(cleanTextForPdf(kpi.metaSugerida), marginX + 75, y);
+    doc.text(cleanTextForPdf(kpi.metaSugerida), marginX + contentW - 4, y + 5.8, {
+      align: "right",
+    });
+
+    let ky = y + 10.2;
+    if (ritmo) {
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(7.2);
+      doc.setTextColor(...GRAPHITE_600);
+      doc.text(`Ritmo esperado: ${cleanTextForPdf(ritmo)}`, marginX + 4.5, ky);
+      ky += 4.2;
+    }
 
     doc.setFont("helvetica", "normal");
     doc.setFontSize(7.6);
-    doc.setTextColor(...GRAPHITE_600);
-    const comoLines = doc.splitTextToSize(cleanTextForPdf(kpi.comoMedir), 68);
-    doc.text(comoLines[0], marginX + contentW - 3, y, { align: "right" });
+    doc.setTextColor(...GRAPHITE_700);
+    doc.text(comoLines, marginX + 4.5, ky);
+    ky += comoLines.length * 3.8 + 1.2;
 
-    y += 10;
+    if (acaoLines.length > 0) {
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(7.4);
+      doc.setTextColor(...GOLD_MUTED);
+      doc.text(acaoLines, marginX + 4.5, ky);
+    }
+
+    y += cardH + 2.6;
   });
+
+  // Bloco C — Marcos Semanais (Checkpoints D7, D14, D21, D30)
+  y += 2;
+  ensureSpace(28);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(7.5);
+  doc.setTextColor(...GOLD_MUTED);
+  doc.text("MARCOS SEMANAIS (METAS ACUMULADAS PARA CONFERIR A CADA 7 DIAS)", marginX, y);
+  y += 4;
+
+  const weekW = (contentW - 9) / 4;
+  const weekH = 19;
+  const weeks = [
+    { titulo: "SEMANA 1 (D1–D7)", pct: 0.25 },
+    { titulo: "SEMANA 2 (D8–D14)", pct: 0.5 },
+    { titulo: "SEMANA 3 (D15–D21)", pct: 0.75 },
+    { titulo: "SEMANA 4 (D22–D30)", pct: 1 },
+  ];
+
+  weeks.forEach((wk, idx) => {
+    const wx = marginX + (weekW + 3) * idx;
+    doc.setFillColor(...OFF_WHITE);
+    doc.setDrawColor(...GRAPHITE_100);
+    doc.roundedRect(wx, y, weekW, weekH, 1.2, 1.2, "FD");
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(6.6);
+    doc.setTextColor(...GOLD_MUTED);
+    doc.text(wk.titulo, wx + 3, y + 5.2);
+
+    const leadsAcum = Math.round(metaLeadsRef * wk.pct);
+    const sessoesAcum = Math.round(metaSessoesRef * wk.pct);
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(7.5);
+    doc.setTextColor(...BLACK_DEEP);
+    doc.text(`Alvo: ${leadsAcum} leads | ${sessoesAcum} vend.`, wx + 3, y + 10.5);
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(6.8);
+    doc.setTextColor(...GRAPHITE_600);
+    doc.text("Real: _____ L | _____ V", wx + 3, y + 16);
+  });
+
+  y += weekH + 6;
+
+  // Bloco D — Instruções + Diário de Bordo (1º ao 30º Dia)
+  const instrucaoTexto =
+    `Como usar seu Diário de Bordo junto aos indicadores acima: ao final de cada dia, anote quantos clientes interessados você captou, quantas sessões fechou e uma frase curta sobre a evolução em direção à meta mensal (${metaLeadsRef} leads e ${metaSessoesRef} sessões / ${metaFatRef}). A cada 7 dias, compare a soma com os Marcos Semanais.`;
+  const exemploTexto =
+    `Exemplo prático — Dia 1: "Hoje captei 12 clientes de ${metaLeadsRef}, que é a meta do mês, e fechei 2 sessões de ${metaSessoesRef}. Ação: disparo Lista VIP."`;
+
+  const instLines = splitWithFont(
+    instrucaoTexto,
+    contentW - 12,
+    "helvetica",
+    "normal",
+    7.8
+  );
+  const exLines = splitWithFont(
+    exemploTexto,
+    contentW - 12,
+    "helvetica",
+    "bold",
+    7.7
+  );
+  const instBoxH = 16.5 + (instLines.length + exLines.length) * 4;
+
+  ensureSpace(instBoxH + 28);
+  doc.setFillColor(...OFF_WHITE);
+  doc.setDrawColor(...GOLD_LIGHT);
+  doc.setLineWidth(0.35);
+  doc.roundedRect(marginX, y, contentW, instBoxH, 1.5, 1.5, "FD");
+  doc.setFillColor(...GOLD);
+  doc.rect(marginX, y, 1.6, instBoxH, "F");
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(7.2);
+  doc.setTextColor(...GOLD_MUTED);
+  doc.text("DIÁRIO DE BORDO DO 1º MÊS — INSTRUÇÕES (IMPRESSO OU DIGITAL)", marginX + 5.5, y + 6.2);
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(7.8);
+  doc.setTextColor(...GRAPHITE_700);
+  doc.text(instLines, marginX + 5.5, y + 11.2);
+
+  const exY = y + 11.2 + instLines.length * 4 + 1.5;
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(7.7);
+  doc.setTextColor(...BLACK_DEEP);
+  doc.text(exLines, marginX + 5.5, exY);
+
+  y += instBoxH + 4.5;
+
+  const colDiaW = 22;
+  const colCapW = 20;
+  const colFecW = 20;
+  const colNoteX = marginX + colDiaW + colCapW + colFecW;
+
+  const drawTrackerTableHeader = () => {
+    doc.setFillColor(...BLACK_DEEP);
+    doc.rect(marginX, y, contentW, 7, "F");
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(6.6);
+    doc.setTextColor(...GOLD_LIGHT);
+    doc.text("DIA", marginX + 3, y + 4.8);
+    doc.text("CAPTADOS", marginX + colDiaW + 2, y + 4.8);
+    doc.text("FECHADOS", marginX + colDiaW + colCapW + 2, y + 4.8);
+    doc.text("REGISTRO DO DIA (EVOLUÇÃO DA META E OBSERVAÇÕES)", colNoteX + 3, y + 4.8);
+    y += 7;
+  };
+
+  drawTrackerTableHeader();
+
+  const rowH = 11.4;
+  for (let dia = 1; dia <= 30; dia++) {
+    if (y + rowH > bottomLimit) {
+      doc.addPage();
+      drawContinuationHeader();
+      drawTrackerTableHeader();
+    }
+
+    if (dia % 2 === 0) {
+      doc.setFillColor(...OFF_WHITE);
+      doc.rect(marginX, y, contentW, rowH, "F");
+    } else {
+      doc.setFillColor(...WHITE);
+      doc.rect(marginX, y, contentW, rowH, "F");
+    }
+
+    doc.setDrawColor(...GRAPHITE_100);
+    doc.setLineWidth(0.25);
+    doc.rect(marginX, y, contentW, rowH, "S");
+    doc.line(marginX + colDiaW, y, marginX + colDiaW, y + rowH);
+    doc.line(marginX + colDiaW + colCapW, y, marginX + colDiaW + colCapW, y + rowH);
+    doc.line(colNoteX, y, colNoteX, y + rowH);
+
+    // Identificação do dia
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(7.6);
+    doc.setTextColor(...BLACK_DEEP);
+    doc.text(`${dia}º dia`, marginX + 3, y + 4.8);
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(6.2);
+    doc.setTextColor(...GRAPHITE_400);
+    doc.text(`Dia ${dia} • __/__`, marginX + 3, y + 9);
+
+    // Guias sutis nos campos numéricos e de texto
+    doc.setDrawColor(...GRAPHITE_100);
+    doc.setLineWidth(0.2);
+    doc.line(marginX + colDiaW + 3, y + 8.8, marginX + colDiaW + colCapW - 3, y + 8.8);
+    doc.line(
+      marginX + colDiaW + colCapW + 3,
+      y + 8.8,
+      colNoteX - 3,
+      y + 8.8
+    );
+    doc.line(colNoteX + 3, y + 8.8, marginX + contentW - 4, y + 8.8);
+
+    y += rowH;
+  }
+
+  // Bloco E — Quadro de fechamento do mês após o 30º dia
+  y += 5;
+  ensureSpace(26);
+  doc.setFillColor(...OFF_WHITE);
+  doc.setDrawColor(...GOLD_LIGHT);
+  doc.setLineWidth(0.35);
+  doc.roundedRect(marginX, y, contentW, 24, 1.5, 1.5, "FD");
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(7.2);
+  doc.setTextColor(...GOLD_MUTED);
+  doc.text("FECHAMENTO DO 1º MÊS (RESUMO NO 30º DIA)", marginX + 5, y + 6);
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8);
+  doc.setTextColor(...GRAPHITE_700);
+  doc.text(
+    `Total captado: _______ / ${metaLeadsRef} leads    Sessões fechadas: _______ / ${metaSessoesRef}    Faturamento: R$ ____________`,
+    marginX + 5,
+    y + 12.5
+  );
+  doc.text("Ação que mais gerou resultado no mês:", marginX + 5, y + 19.2);
+  doc.setDrawColor(...GRAPHITE_400);
+  doc.setLineWidth(0.25);
+  doc.line(marginX + 58, y + 19.6, marginX + contentW - 5, y + 19.6);
 
   // =========================================================================
   // RODAPÉ INSTITUCIONAL EM TODAS AS PÁGINAS

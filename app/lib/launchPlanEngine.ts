@@ -555,26 +555,70 @@ export function generateLaunchPlan(
     },
   ];
 
+  const metaLeadsMes = Math.max(30, Math.round(metaSessoes * 2.5));
+  const metaLeadsSemana = Math.ceil(metaLeadsMes / 4);
+  const metaLeadsDia = Math.max(2, Math.ceil(metaLeadsMes / 22));
+  const metaAvaliacoesMes = Math.max(metaSessoes, Math.ceil(metaSessoes / 0.6));
+  const metaAvaliacoesSemana = Math.ceil(metaAvaliacoesMes / 4);
+  const metaSessoesSemana = Math.ceil(metaSessoes / 4);
+  const metaSessoesDia =
+    metaSessoes >= 22 ? `${Math.ceil(metaSessoes / 22)} por dia útil` : `${metaSessoesSemana} por semana`;
+  const metaIndicacoesMes = Math.max(5, Math.round(metaSessoes * 0.25));
+
   const kpisAcompanhamento = [
     {
-      metrica: "Leads interessados (WhatsApp + Direct)",
-      metaSugerida: `${Math.max(30, Math.round(metaSessoes * 2.5))} contatos no 1º mês`,
-      comoMedir: "Contagem semanal de conversas iniciadas sobre a tecnologia.",
+      etapaFunil: "1. Atração & Captação",
+      metrica: "Novas interessadas captadas (Leads)",
+      metaSugerida: `${metaLeadsMes} contatos no mês`,
+      ritmoDiario: `${metaLeadsDia} a ${metaLeadsDia + 1} contatos/dia útil`,
+      ritmoSemanal: `${metaLeadsSemana} contatos/semana`,
+      comoMedir:
+        "Some diariamente quantas pessoas chamaram no WhatsApp, Direct ou responderam às listas sobre o equipamento.",
+      acaoSeAbaixo:
+        "Dispare o Script 1 para a base antiga nos horários de menor movimento e publique um Story com enquete + link direto.",
     },
     {
-      metrica: "Taxa de agendamento de avaliação",
-      metaSugerida: "Acima de 40% dos leads",
-      comoMedir: "Avaliações agendadas ÷ total de leads recebidos.",
+      etapaFunil: "2. Agendamento",
+      metrica: "Avaliações / Consultas agendadas",
+      metaSugerida: `${metaAvaliacoesMes} avaliações (≥ 40% dos leads)`,
+      ritmoDiario: `${Math.max(1, Math.ceil(metaAvaliacoesMes / 22))} agendamento(s)/dia útil`,
+      ritmoSemanal: `${metaAvaliacoesSemana} avaliações/semana`,
+      comoMedir:
+        "Divida o total de avaliações marcadas pelo total de interessadas que entraram em contato no dia.",
+      acaoSeAbaixo:
+        "Reduza o tempo de resposta no WhatsApp para menos de 15 min e envie 2 opções prontas de horário (manhã ou tarde).",
     },
     {
-      metrica: "Taxa de fechamento em consulta",
-      metaSugerida: "50% a 70% das avaliadas",
-      comoMedir: "Pacotes/sessões fechadas ÷ avaliações realizadas.",
+      etapaFunil: "3. Conversão / Vendas",
+      metrica: "Sessões ou protocolos fechados",
+      metaSugerida: `${metaSessoes} sessões no 1º mês`,
+      ritmoDiario: metaSessoesDia,
+      ritmoSemanal: `${metaSessoesSemana} sessões/semana`,
+      comoMedir:
+        "Registre no Diário de Bordo quantas vendas foram fechadas no dia e acompanhe o acumulado frente à meta.",
+      acaoSeAbaixo:
+        "Use o Script 3 de follow-up em quem já avaliou e ancore o pacote de 3 sessões com o bônus exclusivo de estreia.",
     },
     {
-      metrica: "Faturamento Mês 1 da Tecnologia",
+      etapaFunil: "4. Receita Gerada",
+      metrica: `Faturamento com ${equipamentoNome}`,
       metaSugerida: formatBRL(metaFaturamento, 0),
-      comoMedir: `${metaSessoes} sessões/vendas × ticket médio de ${formatBRL(ticket, 0)}.`,
+      ritmoDiario: `${formatBRL(metaFaturamento / 22, 0)}/dia útil (média)`,
+      ritmoSemanal: `${formatBRL(metaFaturamento / 4, 0)}/semana`,
+      comoMedir: `${metaSessoes} sessões × ticket médio base de ${formatBRL(ticket, 0)}.`,
+      acaoSeAbaixo:
+        "Priorize a apresentação da Oferta Principal (pacote completo) e condições de parcelamento antes da sessão avulsa.",
+    },
+    {
+      etapaFunil: "5. Multiplicação",
+      metrica: "Indicações & Prova social (Depoimentos)",
+      metaSugerida: `${metaIndicacoesMes} indicações no mês`,
+      ritmoDiario: "1 convite pós-sessão por atendimento",
+      ritmoSemanal: `${Math.max(1, Math.ceil(metaIndicacoesMes / 4))} indicações/semana`,
+      comoMedir:
+        "Conte quantas pacientes atendidas indicaram uma amiga ou deixaram avaliação/depoimento após a sessão.",
+      acaoSeAbaixo:
+        "Envie o Script 4 (Pós-Sessão) 3 dias após o procedimento oferecendo o mimo de indicação para amiga.",
     },
   ];
 
